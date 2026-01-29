@@ -1,0 +1,285 @@
+---
+title: "Computational_Thinking_1_Assignment"
+author: "Lauren Fritz & Peter Nelson"
+format: html
+editor: visual
+---
+
+## Creating Functions
+
+```{r}
+# Call in the relevant packages
+library(tidyverse)
+library(here)
+
+```
+
+my.function \<- function(arg1, arg2, ... ){
+
+the function's code (body) is nestled between curly braces
+
+return(object)
+
+}
+
+```{r}
+# Create and name our function
+add_one <- function(x) {
+  output <- x+1
+  return(output)
+}
+
+# We're trying out our function by supplying 10 as x
+add_one(x=10)
+
+# It worked!
+
+# Creating a new function to add x and y together
+add_together <- function(x,y) {
+  output <- x+y
+  return(output)
+}
+
+# Testing to see if it works
+
+
+```
+
+## Q1.1 Feed our new function two numbers
+
+```{r}
+# Testing our new function
+add_together(3,5)
+```
+
+## Q1.2 Feed our new function a number and character string
+
+```{r eval=FALSE}
+# Trying out unexpected inputs
+add_together(3,five)
+# Error: object 'five' not found
+
+add_together(3,"five")
+# Error in x + y : non-numeric argument to binary operator
+```
+
+## Q1.3 Creating our own function
+
+```{r}
+# Creating and naming our own function
+math_time <- function(x,y,z) {
+  output <- ((x-y)^2)/z
+  return(output)
+}
+
+# Let's try it out
+math_time(5,2,9)
+
+# Fabulous!
+```
+
+```{r}
+# Practicing functions with vectors
+lbs_to_kg <- function(weights){
+  output <- weights*0.454
+  return(output)
+}
+
+# Make a vector
+bison <- c(1000,800,1200,1400)
+
+# Test our function
+lbs_to_kg(weights=bison)
+```
+
+## Q1.4 Calculate deviation from a mean
+
+```{r}
+# Creating a function
+deviation <- function(dev){
+  output <- dev - mean(dev)
+  return(output)
+}
+
+# Feed bison vector into our function
+deviation(dev=bison)
+```
+
+# Question 2 - Iteration
+
+```{r}
+# Familiarizing ourselves with iris dataset
+head(iris)
+```
+
+## Q2.1 What are the units for sepal and petal columns?
+
+With the help of Google's AI assistant, we were able to deduce that the units are in fact centimeters (cm).
+
+```{r}
+# We are trying out different ways to calculate the means of these columns
+iris %>% 
+  group_by(Species) %>% 
+  summarize(Sepal.Length = mean(Sepal.Length),
+            Sepal.Width = mean(Sepal.Width),
+            Petal.Length = mean(Petal.Length),
+            Petal.Width = mean(Petal.Width))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = c(Sepal.Length, Sepal.Width, Petal.Length, Petal.Width), 
+                   .fns = mean))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = Sepal.Length:Petal.Width, 
+                   .fns = mean))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = mean))
+```
+
+## Q2.2 Summarize to calculate the median across the columns
+
+```{r}
+# group iris data by species
+iris %>%
+  group_by(Species) %>% # calculate median across columns using the function called "median"! 
+  summarize(across(.cols = everything(),
+                   .fns = median))
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = where(is.numeric), 
+                   .fns = mean))
+```
+
+## Q2.3 Summarize to calculate mean in the cereal data columns
+
+```{r}
+# read in our cereal data
+cereal <- read_csv("data/cereal.csv")
+head(cereal)
+```
+
+## 
+
+```{r}
+cereal %>%
+  group_by(mfr) %>% #group data by manafucturer 
+  summarize(across(.cols = where(is.numeric),
+            .fns = mean))
+
+```
+
+## For Loops
+
+```{r}
+for (i in 1:5) {
+  # Print out whatever the value of i is
+  print(i)
+}
+```
+
+```{r}
+# First iteration where i = 1:
+i <- 1
+print(i)
+```
+
+```{r}
+for (i in 1:5) {
+  print(i*2)
+}
+```
+
+## Q2.4 Creating a for loop
+
+```{r}
+# Creating a for loop
+for (i in 1:10){
+  print(i^2)
+}
+```
+
+```{r}
+N0 = 100  #initial population size
+
+years = 20  #number of years into the future
+
+N = vector(length = years)  # create an empty vector to store pop. sizes
+
+N[1] = N0  #initial population size should be the first N
+
+lambda = 1.2  #growth rate
+
+print(N)
+```
+
+```{r}
+# For every year t in 2 through 20 (remember, "years" also equals 20), apply the following equation
+for (t in 2:20) {
+  N[t] = N[t - 1] * lambda # Apply the equation
+}
+N
+```
+
+```{r}
+# Store the data output as a dataframe for plotting
+popn_data <- tibble(years = 1:years, # Make the years column = 1, 2, 3, ..., 20
+                    popn = N) # Make the population column the corresponding population vector that we calculated
+```
+
+```{r}
+# Now plot the data with years on the x axis and population on the y
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()
+```
+
+## Q2.5a/b Rerun the for loop with the following parameters and plot our data
+
+```{r}
+# For every year t in 2 through 20 (remember, "years" also equals 20), apply the following equation 
+N0=300 
+lambda=0.95 
+years=50 
+for (t in 2:20) {
+  N[t] = N[t - 1] * lambda # Apply the equation
+}
+# Store our vector 
+popn_data <- tibble(years = 1:years, # Make the years column = 1, 2, 3, ..., 20
+                    popn = N)  
+
+#Plot our data 
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()
+
+```
+
+It appears that this population is not doing so well, if we define well as a being a robust, healthy, replenishing population. The population drops from 100 to less than 10 after 50 years.
+
+----
+
+```{r}
+head(iris)
+```
+
+```{r}
+iris[1,]
+```
+
+## Q2.6
+
+## Q2.7
